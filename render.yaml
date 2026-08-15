@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: brainscan-ai-api
+    env: docker
+    dockerfilePath: ./backend/Dockerfile
+    context: ./backend
+    plan: free
+    region: oregon
+    healthCheckPath: /health
+    envVars:
+      - key: PROJECT_NAME
+        value: "BrainScan AI"
+      - key: VERSION
+        value: "1.0.0"
+      - key: ALLOWED_ORIGINS
+        value: '["*"]'

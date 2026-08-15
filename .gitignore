@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.cache/
+
+# Local databases & uploads
+backend/data/*.db
+backend/data/*.db-journal
+*.log
+.DS_Store
+
+# Environment & Secrets
+.env
+.env.local
+.env.development.local
+.env.production.local
+
+# IDE
+.vscode/
+.idea/
