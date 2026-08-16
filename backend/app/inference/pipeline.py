@@ -1,4 +1,5 @@
 import time
+import gc
 import logging
 import torch
 import torch.nn.functional as F
@@ -60,6 +61,7 @@ def run_inference_pipeline(filename: str, content_type: str, file_bytes: bytes) 
 
     input_tensor = input_tensor.to(device)
 
+    # Fast, low-RAM classification forward pass
     with torch.no_grad():
         logits = model(input_tensor)
         probs = F.softmax(logits, dim=1).squeeze(0).cpu().numpy()
@@ -96,6 +98,9 @@ def run_inference_pipeline(filename: str, content_type: str, file_bytes: bytes) 
         attention_map_available = True
     except Exception as e:
         logger.warning(f"Grad-CAM generation failed: {str(e)}")
+    finally:
+        del input_tensor
+        gc.collect()
 
     inference_duration_ms = round((time.time() - start_time) * 1000, 2)
 
