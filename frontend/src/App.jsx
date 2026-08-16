@@ -169,7 +169,7 @@ export default function App() {
         {/* Footer */}
         <footer className="border-t border-slate-800/80 bg-[#070d19]/80 py-6 text-xs text-slate-500 text-center code-font mt-auto">
           <div className="max-w-7xl mx-auto px-4">
-            <p>© 2026 BrainScan AI — Academic Research & Clinical AI Screening Platform</p>
+            <p>© 2026 BrainScan AI — Academic Research & Medical AI Screening Platform</p>
             <p className="mt-1 text-[11px] text-slate-600">Powered by PyTorch, ResNet18, Grad-CAM, FastAPI, & React</p>
           </div>
         </footer>

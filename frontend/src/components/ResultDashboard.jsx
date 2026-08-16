@@ -37,6 +37,33 @@ export default function ResultDashboard({ result }) {
 
   const confidencePct = (prediction.confidence * 100).toFixed(1);
   const strokeDashoffset = 283 - (283 * prediction.confidence);
+  const formattedResolution = input_resolution ? input_resolution.replace('x', ' × ') : 'N/A';
+
+  // Badge logic: Only label >= 85% as HIGH CONFIDENCE
+  const getBadgeElement = () => {
+    if (!is_reliable || prediction.confidence < 0.35) {
+      return (
+        <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-950/60 border border-amber-500/40 text-amber-400 code-font">
+          <AlertTriangle className="w-3.5 h-3.5" />
+          <span>LOW CONFIDENCE RESULT</span>
+        </span>
+      );
+    }
+    if (prediction.confidence >= 0.85) {
+      return (
+        <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 code-font">
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          <span>HIGH CONFIDENCE PREDICTION</span>
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 code-font">
+        <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
+        <span>MODEL PREDICTION</span>
+      </span>
+    );
+  };
 
   return (
     <div className="space-y-6 animate-fadeIn">
@@ -75,8 +102,10 @@ export default function ResultDashboard({ result }) {
             <span>•</span>
             <span className="flex items-center space-x-1">
               <Maximize2 className="w-3.5 h-3.5 text-cyan-400" />
-              <span>{input_resolution}</span>
+              <span>Original: {formattedResolution}</span>
             </span>
+            <span>•</span>
+            <span className="text-cyan-400 font-semibold">Model: 224 × 224</span>
           </div>
         </div>
 
@@ -91,17 +120,7 @@ export default function ResultDashboard({ result }) {
               </h2>
 
               <div className="flex items-center space-x-2 mt-3">
-                {is_reliable ? (
-                  <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 code-font">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>HIGH CONFIDENCE</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-950/60 border border-amber-500/40 text-amber-400 code-font">
-                    <AlertTriangle className="w-3.5 h-3.5" />
-                    <span>LOW CONFIDENCE RESULT</span>
-                  </span>
-                )}
+                {getBadgeElement()}
               </div>
             </div>
 
@@ -198,8 +217,8 @@ export default function ResultDashboard({ result }) {
         </div>
 
         <div className="glass-card p-4 rounded-2xl border border-slate-800 space-y-1">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider code-font">INPUT RESOLUTION</span>
-          <p className="text-lg font-extrabold text-slate-100 code-font">{input_resolution}</p>
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider code-font">ORIGINAL / MODEL</span>
+          <p className="text-sm font-extrabold text-slate-100 code-font">{formattedResolution} → 224×224</p>
         </div>
 
         <div className="glass-card p-4 rounded-2xl border border-slate-800 space-y-1">

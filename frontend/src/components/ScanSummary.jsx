@@ -14,6 +14,8 @@ export default function ScanSummary({ result }) {
     is_reliable
   } = result;
 
+  const formattedResolution = input_resolution ? input_resolution.replace('x', ' × ') : 'N/A';
+
   return (
     <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
       <div className="flex items-center space-x-2 border-b border-slate-800 pb-3">
@@ -48,18 +50,19 @@ export default function ScanSummary({ result }) {
 
         <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
           <span className="text-slate-500 font-semibold uppercase code-font text-[10px]">Inference Duration</span>
-          <p className="font-bold text-slate-100 text-sm code-font">{(inference_time_ms / 1000).toFixed(2)} sec</p>
+          <p className="font-bold text-slate-100 text-sm code-font">{(inference_time_ms / 1000).toFixed(2)} sec ({inference_time_ms} ms)</p>
         </div>
       </div>
 
-      <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-xs text-slate-400 space-y-1">
-        <div className="flex justify-between code-font">
+      <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 text-xs text-slate-400 space-y-2">
+        <div className="flex flex-wrap justify-between code-font gap-2">
           <span>Model Architecture: ResNet18 Transfer Learning</span>
           <span>Version: {model_version}</span>
         </div>
-        <div className="flex justify-between code-font">
-          <span>Input Tensor: {input_resolution}</span>
-          <span>Reliability: {is_reliable ? 'PASSED' : 'INCONCLUSIVE'}</span>
+        <div className="flex flex-wrap justify-between code-font gap-2 pt-1 border-t border-slate-900">
+          <span>Original Image: {formattedResolution}</span>
+          <span>Model Input: 224 × 224</span>
+          <span>Status: {is_reliable ? 'PASSED' : 'LOW CONFIDENCE'}</span>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 # BrainScan AI — Medical AI Brain MRI Analysis & Tumor Screening Platform
 
-> **Academic Research & Clinical AI Screening Tool**  
+> **Academic Research & Medical AI Screening Tool**  
 > *BrainScan AI is an AI-assisted medical image analysis and research tool. It is not a diagnostic device and must not be used as a substitute for a qualified radiologist or physician.*
 
 ---
