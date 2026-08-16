@@ -1,54 +1,61 @@
 const getApiBaseUrl = () => {
-  if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL;
+  const envUrl = import.meta.env.VITE_API_URL;
+  if (envUrl && envUrl.trim() !== '') {
+    return envUrl.trim().replace(/\/$/, '');
   }
-  return ''; // Default to relative URL for proxied dev & production deployments
+  return 'https://brainscan-ai-2.onrender.com';
 };
 
-const BASE_URL = getApiBaseUrl();
+export const BASE_URL = getApiBaseUrl();
+
+async function handleFetch(url, options = {}) {
+  try {
+    const res = await fetch(url, options);
+    if (!res.ok) {
+      if (res.status === 502 || res.status === 503 || res.status === 504) {
+        throw new Error("AI backend is waking up (Render free tier cold start). Please wait 15-30 seconds and try again.");
+      }
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.detail || errorData.message || `Server request failed (${res.status})`);
+    }
+    return await res.json();
+  } catch (err) {
+    if (err.message && err.message.includes("waking up")) {
+      throw err;
+    }
+    if (err.name === "TypeError" || err.message.includes("Failed to fetch") || err.message.includes("NetworkError")) {
+      throw new Error("AI backend is waking up or temporarily unreachable. Please wait a few seconds and try again.");
+    }
+    throw err;
+  }
+}
 
 export async function fetchHealth() {
-  const res = await fetch(`${BASE_URL}/health`);
-  if (!res.ok) throw new Error("Backend server unreachable");
-  return res.json();
+  return handleFetch(`${BASE_URL}/health`);
 }
 
 export async function fetchModelInfo() {
-  const res = await fetch(`${BASE_URL}/api/model-info`);
-  if (!res.ok) throw new Error("Failed to load AI model details");
-  return res.json();
+  return handleFetch(`${BASE_URL}/api/model-info`);
 }
 
 export async function analyzeMri(file) {
   const formData = new FormData();
   formData.append("file", file);
 
-  const res = await fetch(`${BASE_URL}/api/analyze`, {
+  return handleFetch(`${BASE_URL}/api/analyze`, {
     method: "POST",
     body: formData,
   });
-
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.detail || errorData.message || "Failed to complete AI inference scan.");
-  }
-  return res.json();
 }
 
 export async function fetchHistory(limit = 50) {
-  const res = await fetch(`${BASE_URL}/api/history?limit=${limit}`);
-  if (!res.ok) throw new Error("Failed to fetch scan history log");
-  return res.json();
+  return handleFetch(`${BASE_URL}/api/history?limit=${limit}`);
 }
 
 export async function fetchAnalytics() {
-  const res = await fetch(`${BASE_URL}/api/analytics`);
-  if (!res.ok) throw new Error("Failed to load system analytics");
-  return res.json();
+  return handleFetch(`${BASE_URL}/api/analytics`);
 }
 
 export async function fetchSystemStatus() {
-  const res = await fetch(`${BASE_URL}/api/system-status`);
-  if (!res.ok) throw new Error("Failed to fetch system diagnostic status");
-  return res.json();
+  return handleFetch(`${BASE_URL}/api/system-status`);
 }
